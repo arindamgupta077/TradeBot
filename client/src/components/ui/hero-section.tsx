@@ -31,7 +31,7 @@ export default function HeroSection() {
             <Button
               variant="outline"
               onClick={scrollToFeatures}
-              className="glass-effect border-glass-border px-8 py-4 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all"
+              className="glass-effect border-2 border-electric px-8 py-4 rounded-xl font-semibold text-white hover:bg-electric hover:bg-opacity-20 transition-all backdrop-blur-sm"
               data-testid="learn-more-button"
             >
               Learn More
