@@ -35,7 +35,13 @@ export default function ChatInterface() {
   const { toast } = useToast();
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ 
+        behavior: "smooth",
+        block: "end",
+        inline: "nearest"
+      });
+    }
   };
 
   useEffect(() => {
@@ -89,9 +95,10 @@ export default function ChatInterface() {
     setInputMessage("");
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
+      e.stopPropagation();
       handleSend();
     }
   };
@@ -138,19 +145,27 @@ export default function ChatInterface() {
       </div>
 
       {/* Chat Input */}
-      <div className="flex items-center space-x-3">
+      <form 
+        onSubmit={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          handleSend();
+        }}
+        className="flex items-center space-x-3"
+      >
         <div className="flex-1 relative">
           <Input
             type="text"
             placeholder="Ask about stocks, trading strategies..."
             value={inputMessage}
             onChange={(e) => setInputMessage(e.target.value)}
-            onKeyPress={handleKeyPress}
+            onKeyDown={handleKeyDown}
             className="glass-effect border-none rounded-xl px-4 py-3 pr-12 text-white placeholder-gray-400 focus:ring-2 focus:ring-electric bg-transparent"
             disabled={sendMessageMutation.isPending}
             data-testid="message-input"
           />
           <Button
+            type="button"
             variant="ghost"
             size="sm"
             className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white"
@@ -160,14 +175,14 @@ export default function ChatInterface() {
           </Button>
         </div>
         <Button
+          type="submit"
           className="glow-button w-12 h-12 rounded-xl flex items-center justify-center"
-          onClick={handleSend}
           disabled={!inputMessage.trim() || sendMessageMutation.isPending}
           data-testid="send-message-button"
         >
           <Send className="w-4 h-4 text-white" />
         </Button>
-      </div>
+      </form>
     </div>
   );
 }
